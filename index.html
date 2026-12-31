@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مصروفي</title>
+<style>
+  body {
+    margin: 0;
+    padding: 16px;
+    font-family: sans-serif;
+    background: linear-gradient(160deg, #0f2027, #203a43, #2c5364);
+    color: #fff;
+    min-height: 100vh;
+  }
+  body::before {
+    content: "مصروفي";
+    position: fixed;
+    top: 40%;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 90px;
+    font-weight: bold;
+    color: rgba(255, 255, 255, 0.07);
+    transform: rotate(-20deg);
+    z-index: 0;
+    pointer-events: none;
+  }
+  .logo {
+    width: 70px;
+    height: 70px;
+    margin: 0 auto 10px;
+    border-radius: 50%;
+    background: #ffd166;
+    color: #222;
+    font-size: 26px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 0 6px rgba(255, 209, 102, 0.3);
+  }
+  h2 {
+    text-align: center;
+    color: #ffd166;
+    font-size: 28px;
+    margin-top: 0;
+  }
+  input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    margin-bottom: 10px;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+  }
+  button {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    color: #fff;
+    background: #06d6a0;
+  }
+  .reset { background: #ef476f; }
+  .del { background: #ef476f; padding: 6px 10px; font-size: 13px; }
+  ul { list-style: none; padding: 0; }
+  li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.12);
+    margin: 8px 0;
+    padding: 12px;
+    border-radius: 12px;
+  }
+  .total {
+    text-align: center;
+    background: #ffd166;
+    color: #222;
+    padding: 14px;
+    border-radius: 14px;
+    font-size: 20px;
+    font-weight: bold;
+  }
+</style>
+</head>
+<body>
+<div class="logo">دج</div>
+<h2>مصروفي</h2>
+<input id="name" placeholder="على واش صرفت؟">
+<input id="amount" type="number" placeholder="كم دينار؟">
+<button onclick="add()">زيد</button>
+<button class="reset" onclick="resetAll()">من جديد</button>
+<ul id="list"></ul>
+<div class="total">المجموع: <span id="total">0</span> دج</div>
+<script>
+let items = JSON.parse(localStorage.getItem("items") || "[]");
+
+function save() {
+  localStorage.setItem("items", JSON.stringify(items));
+}
+
+function draw() {
+  const list = document.getElementById("list");
+  list.innerHTML = "";
+  let total = 0;
+  items.forEach(function (it, i) {
+    total += it.a;
+    const li = document.createElement("li");
+    const t = document.createElement("span");
+    t.textContent = it.n + " : " + it.a + " دج";
+    const b = document.createElement("button");
+    b.textContent = "مسح";
+    b.className = "del";
+    b.onclick = function () {
+      items.splice(i, 1);
+      save();
+      draw();
+    };
+    li.appendChild(t);
+    li.appendChild(b);
+    list.appendChild(li);
+  });
+  document.getElementById("total").textContent = total;
+}
+
+function add() {
+  const n = document.getElementById("name").value;
+  const a = Number(document.getElementById("amount").value);
+  if (!n || !a) return;
+  items.push({ n: n, a: a });
+  save();
+  draw();
+  document.getElementById("name").value = "";
+  document.getElementById("amount").value = "";
+}
+
+function resetAll() {
+  items = [];
+  save();
+  draw();
+}
+
+draw();
+</script>
+</body>
+</html>
