@@ -1,97 +1,28 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" translate="no">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google" content="notranslate">
 <title>مصروفي</title>
 <style>
-  body {
-    margin: 0;
-    padding: 16px;
-    font-family: sans-serif;
-    background: linear-gradient(160deg, #0f2027, #203a43, #2c5364);
-    color: #fff;
-    min-height: 100vh;
-  }
-  body::before {
-    content: "مصروفي";
-    position: fixed;
-    top: 40%;
-    left: 0;
-    right: 0;
-    text-align: center;
-    font-size: 90px;
-    font-weight: bold;
-    color: rgba(255, 255, 255, 0.07);
-    transform: rotate(-20deg);
-    z-index: 0;
-    pointer-events: none;
-  }
-  .logo {
-    width: 70px;
-    height: 70px;
-    margin: 0 auto 10px;
-    border-radius: 50%;
-    background: #ffd166;
-    color: #222;
-    font-size: 26px;
-    font-weight: bold;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 0 0 6px rgba(255, 209, 102, 0.3);
-  }
-  h2 {
-    text-align: center;
-    color: #ffd166;
-    font-size: 28px;
-    margin-top: 0;
-  }
-  input {
-    width: 100%;
-    box-sizing: border-box;
-    padding: 12px;
-    margin-bottom: 10px;
-    border: none;
-    border-radius: 10px;
-    font-size: 16px;
-  }
-  button {
-    padding: 10px 16px;
-    border: none;
-    border-radius: 10px;
-    font-size: 15px;
-    color: #fff;
-    background: #06d6a0;
-  }
+  body { font-family: sans-serif; background: #2b2d42; color: #fff; padding: 20px; }
+  .logo { width: 70px; height: 70px; margin: 0 auto 10px; border-radius: 50%; background: #ffd166; color: #222; font-size: 26px; font-weight: bold; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 6px rgba(255,209,102,0.3); }
+  h2 { text-align: center; color: #ffd166; font-size: 28px; margin-top: 0; }
+  input { width: 100%; box-sizing: border-box; padding: 12px; margin-bottom: 10px; border: none; border-radius: 10px; font-size: 16px; }
+  button { padding: 10px 16px; border: none; border-radius: 10px; font-size: 15px; color: #fff; background: #06d6a0; }
   .reset { background: #ef476f; }
   .del { background: #ef476f; padding: 6px 10px; font-size: 13px; }
   ul { list-style: none; padding: 0; }
-  li {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: rgba(255, 255, 255, 0.12);
-    margin: 8px 0;
-    padding: 12px;
-    border-radius: 12px;
-  }
-  .total {
-    text-align: center;
-    background: #ffd166;
-    color: #222;
-    padding: 14px;
-    border-radius: 14px;
-    font-size: 20px;
-    font-weight: bold;
-  }
+  li { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.12); margin: 8px 0; padding: 12px; border-radius: 12px; }
+  .total { text-align: center; background: #ffd166; color: #222; padding: 14px; border-radius: 14px; font-size: 20px; font-weight: bold; }
 </style>
 </head>
 <body>
 <div class="logo">دج</div>
 <h2>مصروفي</h2>
 <input id="name" placeholder="على واش صرفت؟">
-<input id="amount" type="number" placeholder="كم دينار؟">
+<input id="amount" type="number" placeholder="شحال دينار؟">
 <button onclick="add()">زيد</button>
 <button class="reset" onclick="resetAll()">من جديد</button>
 <ul id="list"></ul>
@@ -113,7 +44,7 @@ function draw() {
     const t = document.createElement("span");
     t.textContent = it.n + " : " + it.a + " دج";
     const b = document.createElement("button");
-    b.textContent = "مسح";
+    b.textContent = "x";
     b.className = "del";
     b.onclick = function () {
       items.splice(i, 1);
