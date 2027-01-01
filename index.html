@@ -1,3 +1,4 @@
+كود مصروفي
 <!DOCTYPE html>
 <html lang="ar" dir="rtl" translate="no">
 <head>
@@ -5,34 +6,59 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="google" content="notranslate">
 <title>مصروفي</title>
-  <link rel="manifest" href="manifest.json">
+<link rel="manifest" href="manifest.json">
 <style>
-  body { font-family: sans-serif; background: #2b2d42; color: #fff; padding: 20px; }
-  .logo { width: 70px; height: 70px; margin: 0 auto 10px; border-radius: 50%; background: #ffd166; color: #222; font-size: 26px; font-weight: bold; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 6px rgba(255,209,102,0.3); }
+  body { font-family: sans-serif; background: #2b2d42; color: #fff; padding: 20px; perspective: 900px; }
+  .logo { width: 70px; height: 70px; margin: 0 auto 10px; border-radius: 50%; background: #ffd166; color: #222; font-size: 26px; font-weight: bold; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 6px rgba(255,209,102,0.3), 0 10px 20px rgba(0,0,0,0.5); animation: float 3s ease-in-out infinite; }
+  @keyframes float { 0%,100% { transform: translateY(0) rotateY(0); } 50% { transform: translateY(-6px) rotateY(20deg); } }
   h2 { text-align: center; color: #ffd166; font-size: 28px; margin-top: 0; }
-  input { width: 100%; box-sizing: border-box; padding: 12px; margin-bottom: 10px; border: none; border-radius: 10px; font-size: 16px; }
-  button { padding: 10px 16px; border: none; border-radius: 10px; font-size: 15px; color: #fff; background: #06d6a0; }
-  .reset { background: #ef476f; }
-  .del { background: #ef476f; padding: 6px 10px; font-size: 13px; }
+  h3 { color: #ffd166; margin-top: 30px; }
+  input { width: 100%; box-sizing: border-box; padding: 12px; margin-bottom: 10px; border: none; border-radius: 10px; font-size: 16px; box-shadow: inset 0 2px 5px rgba(0,0,0,0.3); }
+  button { padding: 10px 16px; border: none; border-radius: 10px; font-size: 15px; color: #fff; background: #06d6a0; box-shadow: 0 5px 0 #048a6a, 0 8px 12px rgba(0,0,0,0.4); transition: transform .1s, box-shadow .1s; }
+  button:active { transform: translateY(4px); box-shadow: 0 1px 0 #048a6a; }
+  .reset, .del { background: #ef476f; box-shadow: 0 5px 0 #a02a46, 0 8px 12px rgba(0,0,0,0.4); }
+  .del { padding: 6px 10px; font-size: 13px; }
+  .ok { background: #118ab2; box-shadow: 0 5px 0 #0b5d78, 0 8px 12px rgba(0,0,0,0.4); padding: 6px 10px; font-size: 13px; margin-left: 6px; }
   ul { list-style: none; padding: 0; }
-  li { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.12); margin: 8px 0; padding: 12px; border-radius: 12px; }
-  .total { text-align: center; background: #ffd166; color: #222; padding: 14px; border-radius: 14px; font-size: 20px; font-weight: bold; }
+  li { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.12); margin: 12px 0; padding: 12px; border-radius: 14px; box-shadow: 0 8px 16px rgba(0,0,0,0.4); transition: transform .25s; animation: pop .4s ease; }
+  li:hover { transform: translateY(-4px) rotateX(6deg) scale(1.02); }
+  @keyframes pop { from { opacity: 0; transform: scale(.7) rotateX(-40deg); } to { opacity: 1; transform: none; } }
+  .date { font-size: 12px; opacity: .7; display: block; }
+  .paid { text-decoration: line-through; opacity: .5; }
+  .total { text-align: center; background: #ffd166; color: #222; padding: 14px; border-radius: 14px; font-size: 20px; font-weight: bold; box-shadow: 0 8px 0 #b88f2e, 0 12px 20px rgba(0,0,0,0.5); }
 </style>
 </head>
 <body>
 <div class="logo">دج</div>
 <h2>مصروفي</h2>
+
 <input id="name" placeholder="على واش صرفت؟">
 <input id="amount" type="number" placeholder="شحال دينار؟">
+<input id="date" type="date">
 <button onclick="add()">زيد</button>
 <button class="reset" onclick="resetAll()">من جديد</button>
 <ul id="list"></ul>
 <div class="total">المجموع: <span id="total">0</span> دج</div>
+
+<h3>كريدي</h3>
+<input id="cname" placeholder="اسم مول الكريدي">
+<input id="camount" type="number" placeholder="شحال دينار؟">
+<button onclick="addCredit()">زيد كريدي</button>
+<ul id="clist"></ul>
+<div class="total">باقي عليك: <span id="ctotal">0</span> دج</div>
+
 <script>
 let items = JSON.parse(localStorage.getItem("items") || "[]");
+let credits = JSON.parse(localStorage.getItem("credits") || "[]");
+
+function today() {
+  return new Date().toISOString().slice(0, 10);
+}
+document.getElementById("date").value = today();
 
 function save() {
   localStorage.setItem("items", JSON.stringify(items));
+  localStorage.setItem("credits", JSON.stringify(credits));
 }
 
 function draw() {
@@ -44,30 +70,71 @@ function draw() {
     const li = document.createElement("li");
     const t = document.createElement("span");
     t.textContent = it.n + " : " + it.a + " دج";
+    const d = document.createElement("span");
+    d.className = "date";
+    d.textContent = it.d || "";
+    t.appendChild(d);
     const b = document.createElement("button");
     b.textContent = "x";
     b.className = "del";
-    b.onclick = function () {
-      items.splice(i, 1);
-      save();
-      draw();
-    };
+    b.onclick = function () { items.splice(i, 1); save(); draw(); };
     li.appendChild(t);
     li.appendChild(b);
     list.appendChild(li);
   });
   document.getElementById("total").textContent = total;
+
+  const cl = document.getElementById("clist");
+  cl.innerHTML = "";
+  let ct = 0;
+  credits.forEach(function (c, i) {
+    if (!c.paid) ct += c.a;
+    const li = document.createElement("li");
+    const t = document.createElement("span");
+    t.textContent = c.n + " : " + c.a + " دج";
+    if (c.paid) t.className = "paid";
+    const box = document.createElement("span");
+    if (!c.paid) {
+      const ok = document.createElement("button");
+      ok.textContent = "مخلّص";
+      ok.className = "ok";
+      ok.onclick = function () { c.paid = true; save(); draw(); };
+      box.appendChild(ok);
+    }
+    const b = document.createElement("button");
+    b.textContent = "x";
+    b.className = "del";
+    b.onclick = function () { credits.splice(i, 1); save(); draw(); };
+    box.appendChild(b);
+    li.appendChild(t);
+    li.appendChild(box);
+    cl.appendChild(li);
+  });
+  document.getElementById("ctotal").textContent = ct;
 }
 
 function add() {
   const n = document.getElementById("name").value;
   const a = Number(document.getElementById("amount").value);
+  const d = document.getElementById("date").value || today();
   if (!n || !a) return;
-  items.push({ n: n, a: a });
+  items.push({ n: n, a: a, d: d });
   save();
   draw();
   document.getElementById("name").value = "";
   document.getElementById("amount").value = "";
+  document.getElementById("date").value = today();
+}
+
+function addCredit() {
+  const n = document.getElementById("cname").value;
+  const a = Number(document.getElementById("camount").value);
+  if (!n || !a) return;
+  credits.push({ n: n, a: a, paid: false });
+  save();
+  draw();
+  document.getElementById("cname").value = "";
+  document.getElementById("camount").value = "";
 }
 
 function resetAll() {
